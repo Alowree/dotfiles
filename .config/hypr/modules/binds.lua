@@ -3,7 +3,7 @@
 ---------------------
 
 -- Set programs that you use
-local terminal = "kitty"
+local terminal = "ghostty"
 local fileManager = "nemo"
 local browser = "chromium"
 
