@@ -491,11 +491,16 @@ function ctx.set_lines(lines, ft)
 	then
 		state.preview_buf = vim.api.nvim_create_buf(false, true)
 	end
+	state.preview_source = nil
 	vim.api.nvim_win_set_buf(state.preview_win, state.preview_buf)
 	vim.bo[state.preview_buf].modifiable = true
 	vim.api.nvim_buf_set_lines(state.preview_buf, 0, -1, false, lines)
 	vim.bo[state.preview_buf].modifiable = false
-	vim.bo[state.preview_buf].filetype = ft or ""
+	-- Setting the same filetype again still fires FileType and restarts the
+	-- highlighter, which is most of what a row change costs.
+	if vim.bo[state.preview_buf].filetype ~= (ft or "") then
+		vim.bo[state.preview_buf].filetype = ft or ""
+	end
 end
 
 function ctx.set_cursor(lnum, col)
@@ -504,6 +509,36 @@ function ctx.set_cursor(lnum, col)
 		vim.api.nvim_win_call(state.preview_win, function()
 			vim.cmd("normal! zz")
 		end)
+	end
+end
+
+---A preview is a copy of the whole buffer or file into a scratch buffer, so a
+---lockfile or a minified bundle in a grep result costs a second per row. Past
+---this many bytes it says what it skipped instead.
+local PREVIEW_MAX_BYTES = 1024 * 1024
+
+---@param size integer
+---@return string
+local function too_big(size)
+	return ("[%.1f MB, too big to preview]"):format(size / 1048576)
+end
+
+---The text of a buffer, copied only when it is not already the one shown, so
+---moving between rows of one buffer moves the cursor and nothing else.
+---@param buf integer
+function ctx.set_buf(buf)
+	local source = ("buf:%d:%d"):format(buf, vim.api.nvim_buf_get_changedtick(buf))
+	if state.preview_source ~= source then
+		local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+		local bytes = 0
+		for _, line in ipairs(lines) do
+			bytes = bytes + #line + 1
+		end
+		if bytes > PREVIEW_MAX_BYTES then
+			lines = { too_big(bytes) }
+		end
+		ctx.set_lines(lines, vim.bo[buf].filetype)
+		state.preview_source = source
 	end
 end
 
@@ -525,6 +560,7 @@ end
 ---@field on_confirm fun(item: any)
 ---@field filter? boolean add a line to narrow the list as you type
 ---@field keys? table<string, { desc: string, run: fun(item: any) }> extra buffer-local keys, shown in the title
+---@field paths? boolean rows name files, so <C-v>/<C-s>/<C-t> open them in a split
 
 ---@param items table[] list of arbitrary entries
 ---@param opts picker.Opts
@@ -556,6 +592,10 @@ function M.open(items, opts)
 	end
 	if filter then
 		hints[#hints + 1] = "<CR> open"
+		if opts.paths then
+			hints[#hints + 1] = "<C-v> vsplit"
+			hints[#hints + 1] = "<C-t> tab"
+		end
 	end
 	local title = opts.title or ""
 	if #hints > 0 then
@@ -755,7 +795,7 @@ function M.open(items, opts)
 		render()
 	end
 
-	local function confirm()
+	local function confirm(how)
 		-- The last letter and the Enter can arrive in one chunk, before the
 		-- narrowing has run, so the needle is applied here rather than
 		-- trusting that it already was. Without this, Enter on a fast
@@ -769,6 +809,16 @@ function M.open(items, opts)
 			return
 		end
 		close()
+		-- The split exists before the source opens anything, so its edit lands
+		-- in the new window and the window the picker was opened from keeps
+		-- the file it already had.
+		if how == "vsplit" then
+			vim.cmd.vsplit()
+		elseif how == "split" then
+			vim.cmd.split()
+		elseif how == "tabedit" then
+			vim.cmd.tabnew()
+		end
 		opts.on_confirm(item)
 	end
 
@@ -786,7 +836,18 @@ function M.open(items, opts)
 
 	vim.api.nvim_create_autocmd("CursorMoved", { buffer = state.list_buf, callback = render })
 	for _, lhs in ipairs({ "<CR>", "<C-o>" }) do
-		vim.keymap.set("n", lhs, confirm, { buffer = state.list_buf })
+		vim.keymap.set("n", lhs, function()
+			confirm()
+		end, { buffer = state.list_buf })
+	end
+	-- Open the row in a split instead of the current window. No source has to
+	-- know how the row is opened, only that it names something a window can
+	-- show: the split is made before the source's own edit runs.
+	local splits = opts.paths and { ["<C-v>"] = "vsplit", ["<C-s>"] = "split", ["<C-t>"] = "tabedit" } or {}
+	for lhs, how in pairs(splits) do
+		vim.keymap.set("n", lhs, function()
+			confirm(how)
+		end, { buffer = state.list_buf })
 	end
 	for _, lhs in ipairs({ "<Esc>", "q", "<C-c>" }) do
 		vim.keymap.set("n", lhs, close, { buffer = state.list_buf })
@@ -825,6 +886,12 @@ function M.open(items, opts)
 			vim.cmd.stopinsert()
 			confirm()
 		end, { buffer = state.filter_buf })
+		for lhs, how in pairs(splits) do
+			vim.keymap.set("i", lhs, function()
+				vim.cmd.stopinsert()
+				confirm(how)
+			end, { buffer = state.filter_buf })
+		end
 		vim.keymap.set("i", "<C-c>", close, { buffer = state.filter_buf })
 		-- Tab finishes the word being typed from the rows that are left, which
 		-- is the one thing a keyboard filter has that typing alone does not.
@@ -888,6 +955,11 @@ function M.open(items, opts)
 		vim.keymap.set("n", "<CR>", function()
 			confirm()
 		end, { buffer = state.filter_buf })
+		for lhs, how in pairs(splits) do
+			vim.keymap.set("n", lhs, function()
+				confirm(how)
+			end, { buffer = state.filter_buf })
+		end
 		vim.keymap.set("n", "<C-c>", close, { buffer = state.filter_buf })
 		vim.keymap.set("n", "<Esc>", escape, { buffer = state.filter_buf })
 		-- Arrows and the other two ways of walking a list, from the line the

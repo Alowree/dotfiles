@@ -20,8 +20,8 @@ There are **two modes**, each triggered by a single key press:
 
 | Mode             | Key                 | What it does                                                                            |
 | ---------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| **Command mode** | `SUPER + A`         | Turn your speech into a desktop action (open app, switch/find workspace, move windows). |
-| **Chat mode**    | `SUPER + SHIFT + A` | Treat your speech as a casual conversation; Nova replies out loud.                      |
+| **Command mode** | `SUPER + Z`         | Turn your speech into a desktop action (open app, switch/find workspace, move windows). |
+| **Chat mode**    | `SUPER + SHIFT + Z` | Treat your speech as a casual conversation; Nova replies out loud.                      |
 
 Both modes use a **toggle**: press the key to start recording, press it again
 to stop and process. (This deliberately avoids Hyprland's `release = true`
@@ -86,8 +86,8 @@ arecord  ──(16 kHz mono WAV)──►  whisper.cpp  ──transcript──�
 The keybinds live in `~/.config/hypr/modules/binds.lua`:
 
 ```lua
-hl.bind("SUPER + A",        hl.dsp.exec_cmd("~/.config/hypr/assistant/toggle.sh"))
-hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("~/.config/hypr/assistant/toggle_talking.sh"))
+hl.bind("SUPER + Z",        hl.dsp.exec_cmd("~/.config/hypr/assistant/toggle.sh"))
+hl.bind("SUPER + SHIFT + Z", hl.dsp.exec_cmd("~/.config/hypr/assistant/toggle_talking.sh"))
 ```
 
 The Quickshell panel is mounted by adding this to `~/.config/quickshell/shell.qml`:
@@ -261,7 +261,7 @@ hyprctl reload
 
 ## Capabilities
 
-### Command mode (`SUPER + A`) — "do this on my desktop"
+### Command mode (`SUPER + Z`) — "do this on my desktop"
 
 After you speak, `gemma3:1b` turns your words into one of these JSON actions,
 and `take_action.py` executes it against Hyprland:
@@ -280,7 +280,7 @@ names to real launch commands (e.g. _“killed in life”_ → `kdenlive`,
 _“browser”_ → `chromium`, _“terminal”_ → `ghostty`, YouTube/Twitch/GitHub →
 PWA app-ids). Nova confirms the result (or reports the error) out loud.
 
-### Chat mode (`SUPER + SHIFT + A`) — "talk with me"
+### Chat mode (`SUPER + SHIFT + Z`) — "talk with me"
 
 Your speech is treated as a casual conversation. `gemma3:4b` (prompted as
 Nova, a playful voice assistant) generates a reply, which is streamed

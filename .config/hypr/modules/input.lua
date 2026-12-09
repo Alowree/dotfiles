@@ -10,7 +10,7 @@ hl.config({
 		kb_options = "caps:swapescape", -- Switch Caps Lock and Esc on your keyboard
 		kb_rules = "",
 
-		repeat_rate = 35,
+		repeat_rate = 50,
 		repeat_delay = 200,
 
 		follow_mouse = 1,

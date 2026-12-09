@@ -10,16 +10,21 @@ wk.add({
 	{ "<leader><tab>", group = "tabs" },
 	{ "<leader>c", group = "code" },
 	{ "<leader>d", group = "debug" },
-	{ "<leader>D", group = "Diffview", icon = { icon = "", color = "orange" } },
-	{ "<leader>p", group = "Yanky", icon = { icon = "󰃮 ", color = "yellow" } },
-	{ "<leader>dp", group = "profiler" },
 	{ "<leader>f", group = "file/find" },
 	{ "<leader>g", group = "git" },
 	{ "<leader>gh", group = "hunks" },
+	{ "<leader>gr", group = "review" },
+	{ "<leader>i", group = "insert" },
+	{ "<leader>l", group = "location list" },
+	{ "<leader>m", group = "markdown" },
+	{ "<leader>M", group = "multicursor" },
+	{ "<leader>p", group = "pack" },
 	{ "<leader>q", group = "quit/session" },
 	{ "<leader>s", group = "search" },
+	{ "<leader>t", group = "test/check" },
 	{ "<leader>u", group = "ui", icon = { icon = "󰙵 ", color = "cyan" } },
 	{ "<leader>x", group = "diagnostics/quickfix", icon = { icon = "󱖫 ", color = "green" } },
+	{ "<leader>y", group = "yank history" },
 	{ "[", group = "prev" },
 	{ "]", group = "next" },
 	{ "g", group = "goto" },
@@ -72,23 +77,24 @@ wk.add({
 			end,
 			desc = "Copy relative file path",
 		},
-		{
-			"<leader>?",
-			function()
-				require("which-key").show({ global = false })
-			end,
-			desc = "Buffer Keymaps (which-key)",
-		},
-		{
-			"<c-w><space>",
-			function()
-				require("which-key").show({ keys = "<c-w>", loop = true })
-			end,
-			desc = "Window Hydra Mode (which-key)",
-		},
+	},
+	-- Top level: nested inside <leader>fC they inherited its group.
+	{
+		"<leader>?",
+		function()
+			require("which-key").show({ global = false })
+		end,
+		desc = "Buffer Keymaps (which-key)",
 	},
 	{
-		mode = { "n", "v" }, -- NORMAL and VISUAL mode
+		"<c-w><space>",
+		function()
+			require("which-key").show({ keys = "<c-w>", loop = true })
+		end,
+		desc = "Window Hydra Mode (which-key)",
+	},
+	{
+		mode = { "n", "x" }, -- NORMAL and VISUAL mode
 		{ "<leader>W", "<cmd>w<cr>", desc = "Write" },
 	},
 })

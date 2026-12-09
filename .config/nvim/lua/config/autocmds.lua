@@ -1,6 +1,8 @@
 -- Filename: ~/.config/nvim/lua/config/autocmds.lua
 -- ~/.config/nvim/lua/config/autocmds.lua
 
+local npcall = require("config.compat")
+
 local function augroup(name)
   return vim.api.nvim_create_augroup("core_" .. name, { clear = true })
 end
@@ -143,5 +145,40 @@ vim.api.nvim_create_autocmd("InsertEnter", {
       end
     end
     last_ime_id = nil
+  end,
+})
+
+-- close some filetypes with <q>
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("close_with_q"),
+  pattern = {
+    "checkhealth",
+    "gitsigns-blame",
+    "grug-far",
+    "help",
+    "oil",
+    "qf",
+    "startuptime",
+    "terminal",
+  },
+  callback = function(event)
+    vim.bo[event.buf].buflisted = false
+    vim.schedule(function()
+      -- The buffer is gone by the time this runs when the session hop closed it
+      -- in between, and a keymap on it then raises E920.
+      if not vim.api.nvim_buf_is_valid(event.buf) then
+        return
+      end
+      vim.keymap.set("n", "q", function()
+        local ok = pcall(vim.cmd.close)
+        if not ok then
+          npcall(vim.api.nvim_buf_delete, event.buf, { force = true })
+        end
+      end, {
+        buffer = event.buf,
+        silent = true,
+        desc = "Quit buffer",
+      })
+    end)
   end,
 })

@@ -25,4 +25,4 @@ require("img-clip").setup({
   -- custom = {}, ---@type table | fun(): table
 })
 
-vim.keymap.set("n", "<leader>pi", "<cmd>PasteImage<cr>", { desc = "Paste image from clipboard" })
+vim.keymap.set("n", "<leader>ip", "<cmd>PasteImage<cr>", { desc = "Paste image from clipboard" })

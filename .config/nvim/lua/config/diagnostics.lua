@@ -46,6 +46,13 @@ local diagnostic_goto = function(next, severity)
 end
 
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+
+map("n", "<leader>ud", function()
+	local on = not vim.diagnostic.is_enabled()
+	vim.diagnostic.enable(on)
+	vim.notify(on and "on" or "off", vim.log.levels.INFO, { title = "diagnostics" })
+end, { desc = "Toggle Diagnostics" })
+
 map("n", "<leader>sd", function()
 	require("config.picker").diagnostics(vim.diagnostic.get(0), "Document Diagnostics", { scope = "buffer" })
 end, { desc = "Document Diagnostics" })

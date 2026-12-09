@@ -26,13 +26,13 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 10,
+		rounding = 0, -- Sharp corners (rounding_power only affects rounded corners)
 		-- rounding_power = 2.0, -- More modern squircle corners
-		rounding_power = 0, -- Actually sharp corners look better
+		-- rounding_power = 1.0, -- Minimum allowed: triangular/chamfered corners (use with rounding > 0)
 
-		-- Change transparency of focused and unfocused windows
-		active_opacity = 0.9, -- Clearer focus
-		inactive_opacity = 0.8, -- Less distracting transparency
+		-- Fully opaque windows (no translucency)
+		active_opacity = 1.0,
+		inactive_opacity = 1.0,
 
 		shadow = {
 			enabled = true,

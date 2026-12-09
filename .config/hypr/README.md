@@ -79,7 +79,7 @@ Cursor sizes, Qt platform theme (`qt6ct`). IM variables are intentionally left u
 ### Decorations (`modules/decorations.lua`)
 
 - Gaps 10/20, 2px gradient borders, sharp corners
-- Focused/unfocused opacity 0.9/0.8
+- Focused/unfocused opacity 1.0 (fully opaque, no translucency)
 - Soft shadow, 8px 4-pass blur
 - Named curves (easeOutQuint, springs, etc.) + default animation set
 

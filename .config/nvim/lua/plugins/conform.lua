@@ -126,27 +126,37 @@ vim.api.nvim_create_user_command("FormatEnable", function()
   vim.notify("Autoformat enabled", vim.log.levels.INFO)
 end, { desc = "Re-enable autoformat-on-save" })
 
-local auto_format = true
-
 vim.keymap.set("n", "<leader>uf", function()
-  auto_format = not auto_format
-  if auto_format then
+  if vim.g.disable_autoformat or vim.b[0].disable_autoformat then
     vim.cmd("FormatEnable")
   else
     vim.cmd("FormatDisable")
   end
 end, { desc = "Toggle Autoformat" })
 
-vim.keymap.set({ "n", "v" }, "<leader>cn", "<cmd>ConformInfo<cr>", { desc = "Conform Info" })
+vim.keymap.set({ "n", "v" }, "<leader>cF", "<cmd>ConformInfo<cr>", { desc = "Conform Info" })
 
 vim.keymap.set({ "n", "v" }, "<leader>cf", function()
-  require("conform").format({ async = true }, function(err, did_edit)
-    if not err and did_edit then
-      vim.notify("Code formatted", vim.log.levels.INFO, { title = "Conform" })
+  local bufnr = require("config.buffer").target()
+  local conform = require("conform")
+  -- sql is left out of format_on_save so a save stays instant; use the LSP
+  -- formatter when conform has nothing for the filetype.
+  if #conform.list_formatters(bufnr) == 0 then
+    local clients = vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/formatting" })
+    if #clients == 0 then
+      vim.notify("No formatter for " .. vim.bo[bufnr].filetype, vim.log.levels.WARN, { title = "format" })
+      return
+    end
+    vim.lsp.buf.format({ bufnr = bufnr, async = true, timeout_ms = 2000 })
+    return
+  end
+  conform.format({ async = true, bufnr = bufnr }, function(err)
+    if err then
+      vim.notify(err, vim.log.levels.ERROR, { title = "format" })
     end
   end)
 end, { desc = "Format buffer" })
 
-vim.keymap.set({ "n", "v" }, "<leader>cF", function()
+vim.keymap.set({ "n", "v" }, "<leader>cJ", function()
   require("conform").format({ formatters = { "injected" }, timeout_ms = 3000 })
 end, { desc = "Format Injected Langs" })
