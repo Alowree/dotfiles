@@ -1,69 +1,26 @@
--- doc-preview.yazi plugin - Preview .docx and .doc files
+-- docx.yazi plugin - Preview docx files using pandoc
 local M = {}
 
 local function get_file_path(file)
 	return tostring(file.path or file.cache or file.url.path or file.url)
 end
 
--- Extract plain text from .pptx/.ppt files using python3
--- (pptx is a ZIP of XML slides; pandoc doesn't support pptx input)
-local function extract_pptx_text(file_path)
-	local script = [[
-import zipfile, re, sys
-with zipfile.ZipFile(sys.argv[1]) as z:
-    for name in sorted(z.namelist()):
-        if re.match(r'ppt/slides/slide\d+\.xml$', name):
-            content = z.read(name).decode('utf-8')
-            text = re.sub(r'<[^>]+>', ' ', content)
-            text = re.sub(r'\s+', ' ', text).strip()
-            if text:
-                print(text)
-                print()
-]]
-	local output, err = Command("python3")
-		:arg({ "-c", script, file_path })
-		:stdout(Command.PIPED)
-		:stderr(Command.PIPED)
-		:output()
-	return output, err
-end
-
 function M:peek(job)
 	local file_path = get_file_path(job.file)
-	local ext = file_path:match("^.+%.([a-zA-Z0-9]+)$")
-	if ext then ext = ext:lower() end
-
-	local output, err
-	local is_pptx = ext == "pptx" or ext == "ppt"
-
-	if ext == "doc" then
-		-- Use antiword for legacy .doc files
-		output, err = Command("antiword")
-			:arg({ file_path })
-			:stdout(Command.PIPED)
-			:stderr(Command.PIPED)
-			:output()
-	elseif is_pptx then
-		-- Extract text from .pptx/.ppt via python3 (pandoc doesn't support pptx)
-		output, err = extract_pptx_text(file_path)
-	else
-		-- Use pandoc for .docx files
-		output, err = Command("pandoc")
-			:arg({ "-t", "plain", "--wrap=auto", "--columns=100", file_path })
-			:stdout(Command.PIPED)
-			:stderr(Command.PIPED)
-			:output()
-	end
-
-	local cmd = is_pptx and "python3-pptx-extract" or (ext == "doc" and "antiword" or "pandoc")
-
+	
+	-- Run pandoc to extract text
+	local output, err = Command("pandoc")
+		:arg({ "-t", "plain", "--wrap=auto", "--columns=100", file_path })
+		:output()
+	
 	if err then
 		ya.preview_widget(
 			job,
 			ui.Text({
-				ui.Line({ ui.Span("Doc Preview Error"):style(ui.Style():fg("red"):bold()) }),
+				ui.Line({ ui.Span("Docx Preview Error"):style(ui.Style():fg("red"):bold()) }),
 				ui.Line({}),
-				ui.Line({ ui.Span(cmd .. " command failed: " .. tostring(err)):style(ui.Style():fg("yellow")) }),
+				ui.Line({ ui.Span("pandoc command failed: " .. tostring(err)):style(ui.Style():fg("yellow")) }),
+				ui.Line({ ui.Span("File: " .. file_path):style(ui.Style():fg("blue")) }),
 			}):area(job.area):wrap(ui.Wrap.YES)
 		)
 		return
@@ -74,9 +31,9 @@ function M:peek(job)
 		ya.preview_widget(
 			job,
 			ui.Text({
-				ui.Line({ ui.Span("Doc Preview Error"):style(ui.Style():fg("red"):bold()) }),
+				ui.Line({ ui.Span("Docx Preview Error"):style(ui.Style():fg("red"):bold()) }),
 				ui.Line({}),
-				ui.Line({ ui.Span(cmd .. " exited with error:"):style(ui.Style():fg("yellow")) }),
+				ui.Line({ ui.Span("pandoc exited with error:"):style(ui.Style():fg("yellow")) }),
 				ui.Line({ ui.Span(stderr):style(ui.Style():fg("blue")) }),
 			}):area(job.area):wrap(ui.Wrap.YES)
 		)
@@ -106,11 +63,13 @@ function M:peek(job)
 	local start_idx = skip + 1
 	local end_idx = math.min(start_idx + limit - 1, #lines)
 
+	-- Extract current page lines
 	local page_lines = {}
 	for i = start_idx, end_idx do
 		table.insert(page_lines, lines[i])
 	end
 
+	-- Display content
 	ya.preview_widget(job, ui.Text(page_lines):area(job.area):wrap(ui.Wrap.YES))
 end
 

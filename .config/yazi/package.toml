@@ -5,8 +5,8 @@ hash = "92fbb5483657fa7976cdf4e0104e18e0"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:full-border"
-rev = "5d5c480"
-hash = "7b625412411be411153886894d9acaf"
+rev = "e0bbd20"
+hash = "17ebde15c4349f90aedbc45984b98db2"
 
 [[plugin.deps]]
 use = "wylie102/duckdb"
@@ -15,35 +15,35 @@ hash = "87b9233a74325e95011670ed20bbd0d4"
 
 [[plugin.deps]]
 use = "linxuan-sys/docx-preview"
-rev = "9448288"
-hash = "ccbbca8053585b2e637858dc416e4044"
+rev = "3b826c4"
+hash = "b196b90e3fecda291756a3f795f0746b"
 
 [[plugin.deps]]
 use = "ndtoan96/ouch"
-rev = "406ce6c"
-hash = "f5afc904d5106ee368c8aa2ded43bd74"
+rev = "596b666"
+hash = "c2f4f4aca257dcceafa9e3b828dbf1c9"
 
 [[plugin.deps]]
 use = "uhs-robert/recycle-bin"
-rev = "fa68711"
-hash = "8714306b5cac6359edbacbf545fbd691"
+rev = "fe48a02"
+hash = "edd449b02a169bd8fee052be96a31823"
 
 [[plugin.deps]]
 use = "walavave/macos-trash"
-rev = "671aa4c"
-hash = "aa6144806879c35f5178e98e41c54fae"
+rev = "130e6dd"
+hash = "e480ef57299a14ae1414bc010a02551d"
 
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-macchiato"
-rev = "0670801"
-hash = "67f2240fd9c98f21714527a24cd672f8"
+rev = "1183892"
+hash = "5b1bf96d1cba26376087c37de993c517"
 
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-latte"
-rev = "0670801"
-hash = "b8f46853c27707115f25f3423a47bd38"
+rev = "1183892"
+hash = "273ee53369ccfbf7feb9b0c65e387ed8"
 
 [[flavor.deps]]
 use = "hankertrix/bluloco-yazi:bluloco-light"
-rev = "1570591"
-hash = "90ad21e654061aee83c24cbf38a6b865"
+rev = "6b676b1"
+hash = "7a7b2a003ff47ae12c7994e8c4fcc9b"
