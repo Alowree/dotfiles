@@ -56,7 +56,7 @@ The configuration is modular:
 ### Window & cursor
 
 - `hide_window_decorations titlebar-only`
-- 95% background opacity with `background_tint 0.99` and padding `1 4 4`
+- Fully opaque background (`background_opacity 1.0`, `background_tint 0.99`) and padding `1 4 4`
 - Remembers window size; default 960×600
 - Block cursor, blink disabled, cursor trail enabled (`cursor_trail 3`)
 

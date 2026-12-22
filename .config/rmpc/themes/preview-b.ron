@@ -23,7 +23,7 @@
     progress_bar: (
         symbols: ["●", "●", "●", "·", "●"],
         track_style: (fg: "#313244"),
-        elapsed_style: (fg: "#78dce8"),
+        elapsed_style: (fg: "#7aa2f7"),
         thumb_style: (fg: "#f9e2af", bg: "#313244"),
     ),
     scrollbar: (
@@ -140,7 +140,7 @@
                 right: [
                     (
                         kind: Property(Widget(States(
-                            active_style: (fg: "#78dce8", modifiers: "Bold"),
+                            active_style: (fg: "#7aa2f7", modifiers: "Bold"),
                             separator_style: (fg: "white")))
                         ),
                         style: (fg: "dark_gray")
