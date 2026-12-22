@@ -112,3 +112,5 @@ source "$ZDOTDIR/bindings.zsh"
 source "$ZDOTDIR/functions.zsh"
 source "$ZDOTDIR/plugins.zsh"
 source "$ZDOTDIR/prompt.zsh"
+
+. "$HOME/.local/share/../bin/env"
