@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "blender": {
+        "type": "local",
+        "command": [
+          "/home/alowree/.local/bin/uvx",
+          "--python",
+          "3.14",
+          "--from",
+          "git+https://projects.blender.org/lab/blender_mcp.git@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp",
+          "blender-mcp",
+        ],
+        "environment": {
+          "BLENDER_MCP_HOST": "localhost",
+          "BLENDER_MCP_PORT": "9876",
+        },
+        "protocol": "legacy",
+      },
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp",
+      },
+      "figma-local": {
+        "type": "remote",
+        "url": "http://127.0.0.1:3845/mcp",
+      },
+      "penpot": {
+        "type": "remote",
+        "url": "https://design.penpot.app/mcp/stream?userToken=eyJhbGciOiJBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIn0.EFhJX9r5YDwWpyQZ8_O6zXzJqYerlkXS60A82xVi4RpATHzG_Nkytg.Tn6iup8J2wy2IGV0.VHsj47L83ljXo2i4AE5oweqteD2xg3nJ2xED21Ietq-FtWzLhvf5ViX3b8_rxHACThED0vsM1Z3r4MAwQZoU1ryFzOehrb0oA_4GeE8UGUeBa8r7cOQU1vlhho9m-ObglsmGKpW4nYqD8y2fwBEMX50mRQzBbzpNATzx1Qjrl_2pXiyB1Fsx0a4BQkA1q4sHP1IGS6mizLysFXI62DDgfC4.UPcIckAWN1Esi-c5taqB3Q",
+      },
+    },
+  },
+}
